@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Room Palette Result</title>
+
+<style>
+body{
+    font-family:Pretendard,sans-serif;
+    background:#F7E6CD;
+    margin:0;
+}
+
+.container{
+    width:1000px;
+    margin:40px auto;
+    background:#FFFDF9;
+    padding:40px;
+    border-radius:32px;
+}
+
+h1{
+    text-align:center;
+    color:#B55163;
+}
+
+img{
+    width:100%;
+    border-radius:24px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>시뮬레이션 결과</h1>
+
+<img id="resultImg">
+
+</div>
+
+<script>
+
+const image =
+localStorage.getItem("generatedImage");
+
+document.getElementById("resultImg").src =
+image;
+
+</script>
+
+</body>
+</html>

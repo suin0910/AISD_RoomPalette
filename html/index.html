@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Room Palette</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+
+<style>
+
+    @font-face {
+    font-family: 'Cafe24Surround';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105_2@1.0/Cafe24Ssurround.woff') format('woff');
+    font-weight: normal;
+    font-display: swap;
+}
+
+
+body{
+    font-family: 'Pretendard', sans-serif;
+    font-weight: 500;
+    background:#F7E6CD;
+    margin:0;
+}
+
+.container{
+    width:1200px;
+    margin:40px auto;
+    background:#FFFDF9;
+    border-radius:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+    padding:50px;
+}
+
+.section{
+    margin-top:20px;
+}
+
+.section:first-of-type{
+    margin-top:0;
+}
+
+input[type="text"]{
+    width:100%;
+    padding:16px;
+    box-sizing:border-box;
+    border:2px solid transparent;
+    background:#ECCABF;
+    border-radius:16px;
+    font-size:16px;
+}
+
+input[type="text"]:focus{
+    outline:none;
+    border:2px solid #B55163;
+    box-shadow:
+    0 0 0 4px rgba(181,81,99,0.15);
+}
+button{
+    background:#B55163;
+    color:white;
+    border:none;
+    border-radius:18px;
+    font-size:16px;
+    font-weight:500;
+    padding:10px 18px;
+}
+
+button:hover{
+    background:#DF8B92;
+}
+
+
+
+.preview-area{
+    display:flex;
+    gap:20px;
+    margin-top:20px;
+}
+
+.preview-area img{
+    width:50%;
+    border:none;
+border-radius:24px;
+box-shadow:
+0 6px 20px rgba(0,0,0,0.08);
+}
+
+#resultImg{
+    width:100%;
+    margin-top:30px;
+    border-radius:24px;
+    box-shadow:
+    0 8px 25px rgba(0,0,0,0.12);
+    display:none;
+}
+
+#loading{
+    margin-top:20px;
+}
+
+label{
+    color:#B55163;
+    font-weight:600;
+    display:block;
+    margin-bottom:8px;
+}
+
+.button-wrap{
+    display:flex;
+    justify-content:flex-end;
+    margin-top:50px;
+}
+
+#loadingPage{
+    height:100vh;
+    display:none;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    background:#F7E6CD;
+}
+
+.loader{
+    width:80px;
+    height:80px;
+    border:8px solid #ECCABF;
+    border-top:8px solid #B55163;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+    from{
+        transform:rotate(0deg);
+    }
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+
+
+#resultPage img{
+    width:70%;
+    max-width:1100px;
+    display:block;
+    margin:30px auto;
+    border-radius:8px;
+}
+
+.logo{
+    display:block;
+    width:300px;
+    margin:0 auto 0px auto;
+}
+
+#resultPage{
+    display:none;
+    width:1000px;
+    margin:30px auto;
+    background:#FFFDF9;
+    padding:60px;
+    border-radius:24px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+
+.result-title{
+    font-family: 'Cafe24Surround', sans-serif;
+    color:#B55163;
+    font-size:40px;
+    font-weight:700;
+    margin-bottom:30px;
+}
+
+.recommend-section{
+    margin-top:50px;
+    margin-bottom:40px;
+}
+
+.recommend-section h2{
+    color:#B55163;
+    font-size:28px;
+    font-weight:600;
+    margin-bottom:30px;
+}
+
+#resultPage h1{
+    display:inline-block;
+    background:#DE8C92;
+    color:#ffffff;
+    padding:12px 28px;
+    margin-bottom:20px;
+}
+
+.palette-wrap{
+    display:flex;
+    justify-content:center;
+    gap:50px;
+}
+
+.palette-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+}
+
+.color-chip{
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    box-shadow:
+    0 4px 12px rgba(0,0,0,0.12);
+}
+
+.palette-item span{
+    font-size:14px;
+    color:#666;
+}
+
+#loadingPage p{
+    margin-top:40px;
+    color:#5A4A4A;
+    font-size:20px;
+    line-height:1.8;
+    letter-spacing:-0.3px;
+}
+
+</style>
+
+</head>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+
+<body>
+
+    <img src="../img/logo.png" class="logo">
+
+
+<div class="container" id="inputPage">
+
+<div class="section">
+
+    <button type="button"
+        onclick="document.getElementById('roomImage').click()">
+        변경 이미지
+    </button>
+
+    <input
+        type="file"
+        id="roomImage"
+        accept="image/*"
+        style="display:none"
+    >
+
+</div>
+
+<img
+    id="roomPreview"
+    style="
+        width:100%;
+        margin-top:15px;
+        display:none;
+        border:1px solid #ddd;
+    "
+>
+
+<div class="section">
+
+    <button type="button"
+        onclick="document.getElementById('catalogImage').click()">
+        카탈로그
+    </button>
+
+    <input
+        type="file"
+        id="catalogImage"
+        accept="image/*"
+        style="display:none"
+    >
+
+</div>
+
+<img
+    id="catalogPreview"
+    style="
+        width:400px;
+        margin-top:15px;
+        display:none;
+        border:1px solid #ddd;
+    "
+>
+
+<div class="section">
+    <label>변경 영역</label>
+    <input type="text" id="targetArea" placeholder="예: 벽지">
+</div>
+
+<div class="section">
+    <label>변경 컬러</label>
+    <input type="text" id="newColor" placeholder="예: 젠틀 핑크">
+</div>
+
+<div class="button-wrap">
+    <button id="generateBtn">
+        시뮬레이션 실행
+    </button>
+</div>
+
+</div>
+
+<div id="loadingPage" style="display:none;">
+
+    <img src="../img/logo.png" class="logo">
+
+    <div class="loader"></div>
+
+    <p>
+        AI가 인테리어 시뮬레이션을 생성하고 있습니다...
+    </p>
+
+</div>
+
+<div id="resultPage" style="display:none;">
+
+    <h1 class="result-title">
+        당신의 공간, 새로운 컬러
+    </h1>
+
+    <img id="resultImg">
+
+    <div class="recommend-section">
+
+        <h2>컬러 추천 조합</h2>
+
+        <div class="palette-wrap">
+
+            <div class="palette-item">
+                <div class="color-chip" style="background:#D8C1AE"></div>
+                <span>Warm Sand</span>
+            </div>
+
+            <div class="palette-item">
+                <div class="color-chip" style="background:#E7D6C6"></div>
+                <span>Soft Beige</span>
+            </div>
+
+            <div class="palette-item">
+                <div class="color-chip" style="background:#F3E8DC"></div>
+                <span>Cream Ivory</span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <button onclick="location.reload()">
+        다시하기
+    </button>
+
+</div>
+
+<script>
+
+function fileToBase64(file){
+    return new Promise((resolve,reject)=>{
+
+        const reader = new FileReader();
+
+        reader.readAsDataURL(file);
+
+        reader.onload = () =>
+            resolve(reader.result.split(',')[1]);
+
+        reader.onerror = reject;
+    });
+}
+
+document.getElementById("roomImage")
+.addEventListener("change", function(e){
+
+    const file = e.target.files[0];
+
+    if(!file) return;
+
+    const preview =
+    document.getElementById("roomPreview");
+
+    preview.src =
+    URL.createObjectURL(file);
+
+    preview.style.display =
+    "block";
+});
+
+document.getElementById("catalogImage")
+.addEventListener("change", function(e){
+
+    const file = e.target.files[0];
+
+    if(!file) return;
+
+    const preview =
+    document.getElementById("catalogPreview");
+
+    preview.src =
+    URL.createObjectURL(file);
+
+    preview.style.display =
+    "block";
+});
+
+async function generateGemini(){
+
+    const roomFile =
+    document.getElementById("roomImage").files[0];
+
+    const catalogFile =
+    document.getElementById("catalogImage").files[0];
+
+    const targetArea =
+    document.getElementById("targetArea").value;
+
+    const newColor =
+    document.getElementById("newColor").value;
+
+    if(!roomFile){
+        alert("공간 이미지를 업로드해주세요.");
+        return;
+    }
+
+    if(!catalogFile){
+        alert("카탈로그 이미지를 업로드해주세요.");
+        return;
+    }
+
+    const promptText = `
+당신은 전문 인테리어 컬러 시뮬레이션 AI입니다.
+첫 번째 이미지는 사용자가 변경하고 싶은 실제 공간 사진입니다.
+두 번째 이미지는 인테리어 카탈로그 이미지입니다.
+카탈로그 이미지에서 사용자가 선택한 스타일을 참고하여 공간을 시뮬레이션해주세요.
+
+[사용자 입력]
+변경 영역 : "${targetArea}"
+적용 스타일 : "${newColor}"
+
+[작업 목표]
+1. 공간 이미지에서 "${targetArea}"를 정확하게 식별합니다.
+2. "${targetArea}"에만 카탈로그의 "${newColor}" 스타일을 적용합니다.
+3. "${targetArea}" 이외의 모든 요소는 원본 상태를 유지합니다.
+
+[변경 규칙]
+1. 변경 대상은 "${targetArea}" 하나만입니다.
+2. 변경 대상의 형태, 크기, 위치는 유지합니다.
+3. 색상, 표면 질감, 재질 표현만 변경합니다.
+4. 구조를 변경하지 않습니다.
+5. 새로운 객체를 생성하지 않습니다.
+6. 기존 객체를 삭제하지 않습니다.
+
+[객체 식별 규칙]
+
+1. 변경 영역으로 지정된 객체만 수정합니다.
+2. 변경 영역과 인접한 다른 객체는 수정하지 않습니다.
+3. 변경 영역 내부의 표면(surface)에만 스타일을 적용합니다.
+4. 변경 영역의 경계를 정확하게 식별합니다.
+5. 변경 영역 외부의 색상, 재질, 패턴은 변경하지 않습니다.
+6. 변경 영역 주변에 위치한 장식 요소나 부속 요소는 유지합니다.
+7. 동일한 색상을 가진 다른 객체가 있더라도 변경하지 않습니다.
+8. 사용자가 지정한 객체만 선택적으로 편집합니다.
+
+[보존 규칙]
+1. 변경 대상 이외의 모든 객체는 원본과 동일하게 유지합니다.
+2. 공간 구조를 유지합니다.
+3. 카메라 시점을 유지합니다.
+4. 조명과 그림자를 유지합니다.
+5. 원근감을 유지합니다.
+6. 재질 표현을 유지합니다.
+7. 공간 배치를 유지합니다.
+
+
+[카탈로그 활용 규칙]
+1. 카탈로그 이미지에서 "${newColor}" 스타일을 찾습니다.
+2. 해당 스타일의 색상과 분위기를 분석합니다.
+3. 분석한 결과를 "${targetArea}"에만 적용합니다.
+4. 다른 스타일은 사용하지 않습니다.
+
+[결과 품질]
+1. 실제 인테리어 시공 사진처럼 자연스럽게 표현합니다.
+2. 인위적인 이미지 생성 흔적을 최소화합니다.
+3. 현실적인 색상 표현을 사용합니다.
+4. 변경 대상과 주변 환경이 자연스럽게 어우러지도록 표현합니다.
+최종 결과는 실제 인테리어 컬러 시뮬레이션 결과물처럼 생성해주세요.
+
+[정밀 편집 규칙]
+
+이 작업은 이미지 생성이 아닌 부분 편집(partial editing) 작업입니다.
+
+공간 전체를 새롭게 생성하지 말고,
+원본 이미지를 유지한 상태에서
+사용자가 지정한 변경 영역만 수정합니다.
+
+변경 영역 이외의 모든 객체는
+원본 이미지와 동일해야 합니다.
+`;
+
+    try{
+
+        document.getElementById("inputPage")
+        .style.display = "none";
+
+        document.getElementById("loadingPage")
+        .style.display = "flex";
+
+        await new Promise(resolve =>
+        setTimeout(resolve, 100)
+    );
+
+        const API_KEY =
+        "";
+
+        const model =
+        "gemini-3.1-flash-image-preview";
+
+        const URL =
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${API_KEY}`;
+
+        const roomBase64 =
+        await fileToBase64(roomFile);
+
+        const catalogBase64 =
+        await fileToBase64(catalogFile);
+
+        const response = await fetch(URL,{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                contents:[{
+                    parts:[
+                        {
+                            text:promptText
+                        },
+                        {
+                            inline_data:{
+                                mime_type:roomFile.type,
+                                data:roomBase64
+                            }
+                        },
+                        {
+                            inline_data:{
+                                mime_type:catalogFile.type,
+                                data:catalogBase64
+                            }
+                        }
+                    ]
+                }],
+                generation_config:{
+                    response_modalities:["IMAGE"]
+                }
+            })
+        });
+
+        const data = await response.json();
+
+console.log(data);
+
+
+
+if (!data.candidates) {
+    alert("Gemini 응답 오류");
+    return;
+}
+
+const imgData =
+data.candidates[0]
+.content.parts.find(
+    part => part.inlineData
+).inlineData;
+
+        const resultUrl =
+`data:${imgData.mimeType};base64,${imgData.data}`;
+
+document.getElementById("loadingPage")
+.style.display = "none";
+
+document.getElementById("resultPage")
+.style.display = "block";
+
+window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+});
+
+document.getElementById("resultImg")
+.src = resultUrl;
+
+document.getElementById("resultImg")
+.style.display = "block";
+
+
+    }
+
+    catch(error){
+
+        console.error(error);
+
+        alert(error);
+
+        alert("오류가 발생했습니다.");
+    }
+}
+
+document
+.getElementById("generateBtn")
+.addEventListener(
+    "click",
+    generateGemini
+);
+
+</script>
+
+
+</body>
+</html>
